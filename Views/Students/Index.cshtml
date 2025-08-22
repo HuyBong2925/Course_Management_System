@@ -1,0 +1,43 @@
+@model IEnumerable<DUTCore.Models.User>
+@{
+    ViewBag.Title = "Quản lý sinh viên";
+}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-primary"><i class="fas fa-user-graduate me-2"></i>Danh sách sinh viên</h2>
+        <a href="@Url.Action("Create", "Students")" class="btn btn-success">
+            <i class="fas fa-plus me-1"></i> Thêm sinh viên
+        </a>
+    </div>
+    <table class="table table-hover table-bordered">
+        <thead class="table-dark">
+            <tr>
+                <th>Họ tên</th>
+                <th>Email</th>
+                <th>Số điện thoại</th>
+                <th>Ngày sinh</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td>@student.FullName</td>
+                    <td>@student.Email</td>
+                    <td>@student.PhoneNumber</td>
+                    <td>@student.DateOfBirth.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        <a href="@Url.Action("Edit", "Students", new { id = student.UserId })" class="btn btn-sm btn-primary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="@Url.Action("Delete", "Students", new { id = student.UserId })" class="btn btn-sm btn-danger">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+

@@ -1,0 +1,197 @@
+﻿@model IEnumerable<DUTCore.Models.Course>
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Danh sách khóa học";
+    var session = HttpContextAccessor.HttpContext.Session;
+    int? userId = session.GetInt32("UserId");
+    bool isAdmin = session.GetString("IsAdmin") == "True";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2><i class="fas fa-book me-2"></i>@ViewData["Title"]</h2>
+                @if (isAdmin)
+                {
+                    <a href="@Url.Action("Create")" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i> Thêm khóa học mới
+                    </a>
+                }
+            </div>
+            <hr />
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>Lọc khóa học</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-2">
+                            <select id="filterStatus" class="form-select">
+                                <option value="all">Tất cả trạng thái</option>
+                                <option value="upcoming">Sắp khai giảng</option>
+                                <option value="ongoing">Đang diễn ra</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <input type="text" id="searchInput" class="form-control" placeholder="Tìm kiếm...">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <button id="btnSearch" class="btn btn-primary">
+                                <i class="fas fa-search me-1"></i> Tìm kiếm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-striped table-hover" id="coursesTable">
+            <thead class="table-dark">
+                <tr>
+                    <th><i class="fas fa-hashtag me-1"></i> Mã</th>
+                    <th><i class="fas fa-book me-1"></i> Tên khóa học</th>
+                    <th><i class="fas fa-user-tie me-1"></i> Giảng viên</th>
+                    <th><i class="fas fa-calendar me-1"></i> Khai giảng</th>
+                    <th><i class="fas fa-money-bill me-1"></i> Học phí</th>
+                    <th><i class="fas fa-users me-1"></i> Học viên</th>
+                    <th><i class="fas fa-cogs me-1"></i> Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var isEnrolled = item.Enrollments?.Any(e => e.UserId == userId) == true;
+                    var canRegister = item.CanRegister;
+                    var canCancel = isEnrolled && DateTime.Now < item.StartDate;
+                    var percentage = item.MaxStudents > 0 ? (item.CurrentEnrollments * 100) / item.MaxStudents : 0;
+                    var progressClass = percentage < 50 ? "bg-success" : (percentage < 80 ? "bg-warning" : "bg-danger");
+                    var rowClass = DateTime.Now < item.StartDate ? "upcoming" : "ongoing";
+
+                    <tr class="course-row @rowClass">
+                        <td>@item.CourseId</td>
+                        <td><a asp-action="Details" asp-route-id="@item.CourseId">@item.CourseName</a></td>
+                        <td>@item.InstructorName</td>
+                        <td>
+                            @item.StartDate.ToString("dd/MM/yyyy")
+                            @if (DateTime.Now < item.StartDate)
+                            {
+                                <span class="badge bg-info ms-1">Còn @(item.StartDate - DateTime.Now).Days ngày</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success ms-1">Đã khai giảng</span>
+                            }
+                        </td>
+                        <td>@string.Format("{0:N0} VNĐ", item.Tuition)</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <span class="me-2">@item.CurrentEnrollments / @item.MaxStudents</span>
+                                <div class="progress flex-grow-1" style="height: 8px;">
+                                    <div class="progress-bar @progressClass" role="progressbar" style="width: @percentage%;" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100"></div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            @if (isAdmin)
+                            {
+                                <div class="btn-group">
+                                    <a asp-action="Edit" asp-route-id="@item.CourseId" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-edit me-1"></i> Quản lý
+                                    </a>
+                                    <a asp-action="CourseStudents" asp-controller="Enrollments" asp-route-id="@item.CourseId" class="btn btn-sm btn-info">
+                                        <i class="fas fa-users me-1"></i> Học viên
+                                    </a>
+                                </div>
+                            }
+                            else if (userId.HasValue)
+                            {
+                                <div class="d-flex">
+                                    @if (isEnrolled)
+                                    {
+                                        <span class="badge bg-success p-2 me-2">
+                                            <i class="fas fa-check-circle me-1"></i> Đã đăng ký
+                                        </span>
+                                    }
+                                    else if (canRegister)
+                                    {
+                                        using (Html.BeginForm("Register", "Enrollments", FormMethod.Post, new { style = "display:inline;" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="courseId" value="@item.CourseId" />
+                                            <button type="submit" class="btn btn-sm btn-success me-2">
+                                                <i class="fas fa-sign-in-alt me-1"></i> Đăng ký
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-sm btn-secondary me-2" disabled>
+                                            <i class="fas fa-ban me-1"></i> Đăng ký
+                                        </button>
+                                    }
+
+                                    @if (canCancel)
+                                    {
+                                        using (Html.BeginForm("Cancel", "Enrollments", FormMethod.Post, new { style = "display:inline;" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="courseId" value="@item.CourseId" />
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-times-circle me-1"></i> Hủy
+                                            </button>
+                                        }
+                                    }
+                                    else if (isEnrolled)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-secondary" disabled>
+                                            <i class="fas fa-ban me-1"></i> Hủy
+                                        </button>
+                                    }
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#filterStatus").change(function () {
+                var status = $(this).val();
+                $(".course-row").hide();
+                if (status === "all") {
+                    $(".course-row").show();
+                } else {
+                    $("." + status).show();
+                }
+            });
+
+            $("#btnSearch").click(function () {
+                var searchText = $("#searchInput").val().toLowerCase();
+                $(".course-row").each(function () {
+                    var courseText = $(this).text().toLowerCase();
+                    $(this).toggle(courseText.includes(searchText));
+                });
+            });
+
+            $("#searchInput").keypress(function (e) {
+                if (e.which === 13) {
+                    $("#btnSearch").click();
+                }
+            });
+        });
+    </script>
+}

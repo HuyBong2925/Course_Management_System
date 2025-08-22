@@ -1,0 +1,153 @@
+﻿@model IEnumerable<DUTCore.Models.Enrollment>
+@{
+    ViewData["Title"] = "Danh sách học viên";
+    var course = ViewData["Course"] as DUTCore.Models.Course;
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb bg-light px-3 py-2 rounded">
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Home")">Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Index", "Courses")">Khóa học</a></li>
+                <li class="breadcrumb-item"><a href="@Url.Action("Details", "Courses", new { id = course?.CourseId })">@course?.CourseName</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Danh sách học viên</li>
+            </ol>
+        </nav>
+    </div>
+
+    <div class="row g-4 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin khóa học</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-5">Mã khóa học:</dt>
+                        <dd class="col-sm-7">@course?.CourseId</dd>
+
+                        <dt class="col-sm-5">Tên khóa học:</dt>
+                        <dd class="col-sm-7">@course?.CourseName</dd>
+
+                        <dt class="col-sm-5">Giảng viên:</dt>
+                        <dd class="col-sm-7">@course?.InstructorName</dd>
+
+                        <dt class="col-sm-5">Ngày khai giảng:</dt>
+                        <dd class="col-sm-7">@course?.StartDate.ToString("dd/MM/yyyy")</dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Thống kê</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-6">Số lượng học viên:</dt>
+                        <dd class="col-sm-6">@course?.CurrentEnrollments / @course?.MaxStudents</dd>
+
+                        <dt class="col-sm-6">Tỉ lệ lấp đầy:</dt>
+                        <dd class="col-sm-6">
+                            @{ var percentage = course?.MaxStudents > 0 ? (course.CurrentEnrollments * 100) / course.MaxStudents : 0; }
+                            @percentage%
+                            <div class="progress mt-2" style="height: 8px;">
+                                <div class="progress-bar bg-info" style="width: @percentage%;" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </dd>
+
+                        <dt class="col-sm-6">Trạng thái:</dt>
+                        <dd class="col-sm-6">
+                            @if (DateTime.Now < course?.StartDate)
+                            {
+                                <span class="badge bg-warning">Sắp khai giảng</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">Đang diễn ra</span>
+                            }
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-users me-2"></i>Danh sách học viên</h5>
+            <div class="input-group" style="width: 300px;">
+                <input type="text" id="searchInput" class="form-control" placeholder="Tìm kiếm học viên...">
+                <button class="btn btn-outline-light" type="button" id="searchButton">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle" id="studentsTable">
+                    <thead class="table-secondary">
+                        <tr class="text-center">
+                            <th>#</th>
+                            <th>Họ tên</th>
+                            <th>Email</th>
+                            <th>Số điện thoại</th>
+                            <th>Ngày đăng ký</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var enrollment in Model)
+                        {
+                            <tr>
+                                <td class="text-center">@enrollment.User.UserId</td>
+                                <td>@enrollment.User.FullName</td>
+                                <td>@enrollment.User.Email</td>
+                                <td>@enrollment.User.PhoneNumber</td>
+                                <td class="text-center">@enrollment.EnrollmentDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                <td class="text-center">
+                                    <form asp-action="AdminRemove" asp-controller="Enrollments" method="post" style="display:inline;">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="enrollmentId" value="@enrollment.EnrollmentId" />
+                                        <input type="hidden" name="courseId" value="@course?.CourseId" />
+                                        <button type="submit" class="btn btn-sm btn-danger">
+                                            <i class="fas fa-trash-alt me-1"></i> Xóa
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+                <div class="alert alert-info mt-3 d-none" id="noResults">
+                    <i class="fas fa-info-circle me-2"></i> Không tìm thấy học viên phù hợp.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("searchButton").addEventListener("click", function () {
+            let search = document.getElementById("searchInput").value.toLowerCase();
+            let rows = document.querySelectorAll("#studentsTable tbody tr");
+            let hasMatch = false;
+
+            rows.forEach(row => {
+                let text = row.textContent.toLowerCase();
+                if (text.includes(search)) {
+                    row.style.display = "";
+                    hasMatch = true;
+                } else {
+                    row.style.display = "none";
+                }
+            });
+
+            document.getElementById("noResults").classList.toggle("d-none", hasMatch);
+        });
+    </script>
+}

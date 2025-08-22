@@ -1,0 +1,66 @@
+﻿@model DUTCore.Models.Course
+
+@{
+    ViewData["Title"] = "Xóa khóa học";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<div class="alert alert-danger">
+    <h4>Bạn có chắc chắn muốn xóa khóa học này?</h4>
+</div>
+
+<hr />
+<dl class="row">
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.CourseId)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.CourseId)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.CourseName)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.CourseName)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.InstructorName)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.InstructorName)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.StartDate)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.StartDate)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.Tuition)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.Tuition)
+    </dd>
+
+    <dt class="col-sm-3">
+        @Html.DisplayNameFor(model => model.MaxStudents)
+    </dt>
+    <dd class="col-sm-9">
+        @Html.DisplayFor(model => model.MaxStudents)
+    </dd>
+</dl>
+
+<form asp-action="Delete" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="CourseId" />
+
+    <div class="form-actions no-color">
+        <input type="submit" value="Xóa" class="btn btn-danger" />
+        <a asp-action="Index" class="btn btn-secondary">Quay lại danh sách</a>
+    </div>
+</form>

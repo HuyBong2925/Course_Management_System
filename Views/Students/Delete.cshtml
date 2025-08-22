@@ -1,0 +1,24 @@
+@model DUTCore.Models.User
+@{
+    ViewBag.Title = "Xóa sinh viên";
+}
+<div class="container py-4">
+    <div class="col-md-6 offset-md-3">
+        <div class="card border-danger shadow">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fas fa-trash-alt me-2"></i>Xóa sinh viên</h4>
+            </div>
+            <div class="card-body">
+                <p>Bạn có chắc chắn muốn xóa sinh viên <strong>@Model.FullName</strong>?</p>
+                @using (Html.BeginForm("DeleteConfirmed", "Students", new { id = Model.UserId }, FormMethod.Post))
+                {
+                    @Html.AntiForgeryToken()
+                    <div class="d-flex justify-content-between">
+                        <a href="@Url.Action("Index", "Students")" class="btn btn-secondary">Hủy</a>
+                        <button type="submit" class="btn btn-danger">Xóa</button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

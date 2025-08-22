@@ -1,0 +1,125 @@
+﻿@model DUTCore.Models.ViewModels.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Đăng ký";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h3 class="mb-0">@ViewData["Title"]</h3>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Register" asp-controller="Account" method="post" class="form-horizontal" role="form">
+                        @Html.AntiForgeryToken()
+                        @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="FullName" class="form-label"></label>
+                                    @Html.TextBoxFor(m => m.FullName, new { @class = "form-control", placeholder = "Nhập họ tên đầy đủ" })
+                                    @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="DateOfBirth" class="form-label"></label>
+                                    @Html.TextBoxFor(m => m.DateOfBirth, "{0:yyyy-MM-dd}", new { @class = "form-control", type = "date" })
+                                    @Html.ValidationMessageFor(m => m.DateOfBirth, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="PhoneNumber" class="form-label"></label>
+                                    @Html.TextBoxFor(m => m.PhoneNumber, new { @class = "form-control", onkeyup = "validatePhone(this)", placeholder = "Nhập số điện thoại" })
+                                    <small class="form-text text-muted">Số điện thoại phải có 10 số</small>
+                                    @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Email" class="form-label"></label>
+                                    @Html.TextBoxFor(m => m.Email, new { @class = "form-control", onkeyup = "validateEmail(this)", placeholder = "Nhập email" })
+                                    <small class="form-text text-muted">Email phải có định dạng hợp lệ</small>
+                                    @Html.ValidationMessageFor(m => m.Email, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Username" class="form-label"></label>
+                                    @Html.TextBoxFor(m => m.Username, new { @class = "form-control", placeholder = "Nhập tên đăng nhập" })
+                                    @Html.ValidationMessageFor(m => m.Username, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="Password" class="form-label"></label>
+                                    @Html.PasswordFor(m => m.Password, new { @class = "form-control", onkeyup = "validatePassword(this)", placeholder = "Nhập mật khẩu" })
+                                    <small class="form-text text-muted">Mật khẩu phải có ít nhất 4 ký tự</small>
+                                    @Html.ValidationMessageFor(m => m.Password, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-group mb-3">
+                                    <label asp-for="ConfirmPassword" class="form-label"></label>
+                                    @Html.PasswordFor(m => m.ConfirmPassword, new { @class = "form-control", placeholder = "Xác nhận mật khẩu" })
+                                    @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "text-danger" })
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <div class="alert alert-info">
+                                Vui lòng kiểm tra thông tin trước khi đăng ký.
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <button type="submit" class="btn btn-primary btn-lg w-100">
+                                Đăng ký
+                            </button>
+                        </div>
+
+                        <div class="text-center">
+                            <p>
+                                Đã có tài khoản? 
+                                <a asp-action="Login" asp-controller="Account" class="text-primary">Đăng nhập</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function validatePhone(input) {
+            var phoneRegex = /^\d{10}$/;
+            input.classList.toggle('is-valid', phoneRegex.test(input.value));
+            input.classList.toggle('is-invalid', !phoneRegex.test(input.value));
+        }
+
+        function validateEmail(input) {
+            var emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+            input.classList.toggle('is-valid', emailRegex.test(input.value));
+            input.classList.toggle('is-invalid', !emailRegex.test(input.value));
+        }
+
+        function validatePassword(input) {
+            input.classList.toggle('is-valid', input.value.length >= 4);
+            input.classList.toggle('is-invalid', input.value.length < 4);
+        }
+    </script>
+}

@@ -1,0 +1,175 @@
+﻿@model DUTCore.Models.Course
+@inject Microsoft.AspNetCore.Http.IHttpContextAccessor HttpContextAccessor
+
+@{
+    ViewData["Title"] = "Chi tiết khóa học";
+
+    var session = HttpContextAccessor.HttpContext.Session;
+    int? userId = session.GetInt32("UserId");
+    bool isAdmin = session.GetString("IsAdmin") == "True";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index" asp-controller="Home">Trang chủ</a></li>
+                    <li class="breadcrumb-item"><a asp-action="Index" asp-controller="Courses">Khóa học</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Chi tiết khóa học</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="card shadow">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0"><i class="fas fa-book-open me-2"></i>@Model.CourseName</h3>
+            <span class="badge bg-light text-primary">Mã khóa học: @Model.CourseId</span>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-info-circle me-2"></i>Thông tin khóa học</h5>
+                        </div>
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-4"><i class="fas fa-user-tie me-2"></i>Giảng viên:</dt>
+                                <dd class="col-sm-8">@Model.InstructorName</dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-calendar me-2"></i>Ngày khai giảng:</dt>
+                                <dd class="col-sm-8">@Model.StartDate.ToString("dd/MM/yyyy")</dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-money-bill me-2"></i>Học phí:</dt>
+                                <dd class="col-sm-8">@string.Format("{0:N0} VNĐ", Model.Tuition)</dd>
+
+                                <dt class="col-sm-4"><i class="fas fa-users me-2"></i>Số lượng học viên:</dt>
+                                <dd class="col-sm-8">
+                                    @Model.CurrentEnrollments / @Model.MaxStudents
+                                    @{
+                                        var percentage = Model.MaxStudents > 0 ? (Model.CurrentEnrollments * 100) / Model.MaxStudents : 0;
+                                    }
+                                    <div class="progress mt-2" style="height: 10px;">
+                                        <div class="progress-bar bg-info" role="progressbar" style="width: @percentage%;" aria-valuenow="@percentage" aria-valuemin="0" aria-valuemax="100"></div>
+                                    </div>
+                                    <small class="text-muted">@percentage% đã đăng ký</small>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-clock me-2"></i>Trạng thái</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (DateTime.Now < Model.StartDate)
+                            {
+                                var daysLeft = (Model.StartDate - DateTime.Now).Days;
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i> Khóa học sẽ khai giảng sau @daysLeft ngày nữa.
+                                </div>
+                            }
+                            else
+                            {
+                                var daysPassed = (DateTime.Now - Model.StartDate).Days;
+                                <div class="alert alert-warning">
+                                    <i class="fas fa-exclamation-triangle me-2"></i> Khóa học đã khai giảng được @daysPassed ngày.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card shadow-sm">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0"><i class="fas fa-sign-in-alt me-2"></i>Thông tin đăng ký</h5>
+                        </div>
+                        <div class="card-body">
+                            @if (userId.HasValue)
+                            {
+                                var isEnrolled = Model.Enrollments != null && Model.Enrollments.Any(e => e.UserId == userId.Value);
+                                var canRegister = Model.CanRegister;
+                                var canCancel = isEnrolled && DateTime.Now < Model.StartDate;
+
+                                if (isEnrolled)
+                                {
+                                    <div class="alert alert-success">
+                                        <i class="fas fa-check-circle me-2"></i> Bạn đã đăng ký khóa học này.
+                                    </div>
+
+                                    if (canCancel)
+                                    {
+                                        using (Html.BeginForm("Cancel", "Enrollments", FormMethod.Post, new { style = "display:inline;" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                            <button type="submit" class="btn btn-sm btn-danger">
+                                                <i class="fas fa-times-circle me-1"></i> Hủy
+                                            </button>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <div class="alert alert-warning">
+                                            <i class="fas fa-exclamation-triangle me-2"></i> Khóa học đã bắt đầu, không thể hủy đăng ký.
+                                        </div>
+                                    }
+                                }
+                                else if (canRegister)
+                                {
+                                    using (Html.BeginForm("Register", "Enrollments", FormMethod.Post))
+                                    {
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="courseId" value="@Model.CourseId" />
+                                        <button type="submit" class="btn btn-success btn-lg btn-block w-100">
+                                            <i class="fas fa-sign-in-alt me-2"></i> Đăng ký ngay
+                                        </button>
+                                    }
+                                    <div class="alert alert-info mt-3">
+                                        <i class="fas fa-info-circle me-2"></i> Còn @(Model.MaxStudents - Model.CurrentEnrollments) chỗ trống.
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle me-2"></i> Khóa học đã đủ số lượng hoặc đã bắt đầu.
+                                    </div>
+                                }
+                            }
+                            else
+                            {
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i> Vui lòng 
+                                    <a asp-action="Login" asp-controller="Account">đăng nhập</a> để đăng ký khóa học.
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-footer">
+            <div class="d-flex justify-content-between">
+                <a href="@Url.Action("Index")" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left me-1"></i> Quay lại danh sách
+                </a>
+                @if (isAdmin)
+                {
+                    <div>
+                        <a href="@Url.Action("Edit", "Courses", new { id = Model.CourseId })" class="btn btn-primary me-2">
+                            <i class="fas fa-edit me-1"></i> Chỉnh sửa
+                        </a>
+                        <a href="@Url.Action("CourseStudents", "Enrollments", new { id = Model.CourseId })" class="btn btn-info">
+                            <i class="fas fa-users me-1"></i> Quản lý học viên
+                        </a>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

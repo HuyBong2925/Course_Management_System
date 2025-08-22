@@ -1,0 +1,128 @@
+﻿@model DUTCore.Models.User
+
+@{
+    ViewData["Title"] = "Hồ sơ người dùng";
+}
+
+<div class="container">
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a asp-action="Index" asp-controller="Home">Trang chủ</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Hồ sơ</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-user-circle me-2"></i>Thông tin cá nhân</h4>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-6x text-primary"></i>
+                    </div>
+                    <h4>@Model.FullName</h4>
+                    <p class="badge bg-@(Model.IsAdmin ? "danger" : "info")">
+                        @(Model.IsAdmin ? "Quản trị viên" : "Học viên")
+                    </p>
+                    <hr />
+                    <div class="text-start">
+                        <p><i class="fas fa-envelope me-2"></i> @Model.Email</p>
+                        <p><i class="fas fa-phone me-2"></i> @Model.PhoneNumber</p>
+                        <p><i class="fas fa-birthday-cake me-2"></i> @Model.DateOfBirth.ToString("dd/MM/yyyy")</p>
+                    </div>
+                    <div class="mt-3">
+                        <a href="@Url.Action("Edit", "Account")" class="btn btn-primary w-100 mb-2">
+                            <i class="fas fa-user-edit me-2"></i>Chỉnh sửa thông tin
+                        </a>
+                        <a href="@Url.Action("ChangePassword", "Account")" class="btn btn-secondary w-100">
+                            <i class="fas fa-key me-2"></i>Đổi mật khẩu
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-book me-2"></i>Khóa học đã đăng ký</h4>
+                </div>
+                <div class="card-body">
+                    @if (Model.Enrollments != null && Model.Enrollments.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Mã khóa học</th>
+                                        <th>Tên khóa học</th>
+                                        <th>Ngày khai giảng</th>
+                                        <th>Ngày đăng ký</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var enrollment in Model.Enrollments.OrderByDescending(e => e.EnrollmentDate))
+                                    {
+                                        <tr>
+                                            <td>@enrollment.Course.CourseId</td>
+                                            <td>
+                                                <a asp-action="Details" asp-controller="Courses" asp-route-id="@enrollment.CourseId">
+                                                    @enrollment.Course.CourseName
+                                                </a>
+                                            </td>
+                                            <td>@enrollment.Course.StartDate.ToString("dd/MM/yyyy")</td>
+                                            <td>@enrollment.EnrollmentDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                @if (DateTime.Now < enrollment.Course.StartDate)
+                                                {
+                                                    <span class="badge bg-warning">Sắp diễn ra</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">Đang diễn ra</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                @if (DateTime.Now < enrollment.Course.StartDate)
+                                                {
+                                                    using (Html.BeginForm("Cancel", "Enrollments", FormMethod.Post, new { style = "display:inline;" }))
+                                                    {
+                                                        @Html.AntiForgeryToken()
+                                                        <input type="hidden" name="courseId" value="@enrollment.CourseId" />
+                                                        <button type="submit" class="btn btn-sm btn-danger">
+                                                            <i class="fas fa-times-circle me-1"></i> Hủy
+                                                        </button>
+                                                    }
+                                                }
+                                                <a href="@Url.Action("Details", "Courses", new { id = enrollment.CourseId })" class="btn btn-sm btn-info">
+                                                    <i class="fas fa-info-circle me-1"></i> Chi tiết
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i> Bạn chưa đăng ký khóa học nào.
+                        </div>
+                        <a asp-action="Index" asp-controller="Courses" class="btn btn-primary">
+                            <i class="fas fa-book me-2"></i>Xem danh sách khóa học
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
