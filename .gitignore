@@ -1,0 +1,44 @@
+# Build results
+bin/
+obj/
+Debug/
+Release/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+# Rider / JetBrains IDE
+.idea/
+
+# User-specific files
+*.user
+*.rsuser
+*.suo
+*.userprefs
+*.pidb
+*.svclog
+
+# Visual Studio Code
+.vscode/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# NuGet Packages
+*.nupkg
+*.snupkg
+packages/
+
+# Publish
+publish/
+out/
+
+# Others
+*.dbmdl
+*.bak
+*.cache
+*.tmp

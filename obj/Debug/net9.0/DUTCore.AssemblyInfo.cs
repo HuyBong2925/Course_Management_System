@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DUTCore")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+00fec68c9616a3bf6d0d9851fda03b3a58441e59")]
 [assembly: System.Reflection.AssemblyProductAttribute("DUTCore")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DUTCore")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
